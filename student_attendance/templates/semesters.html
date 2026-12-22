@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="table-card">
+  <div class="table-card-header">
+    <div>
+      <h2 class="card-title">Semesters (1 – 8)</h2>
+      <p class="card-sub">Linked to First Year through Fourth Year of study.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Number</th>
+          <th>Semester</th>
+          <th>Year of Study</th>
+          <th>Status</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in semesters %}
+          <tr>
+            <td class="mono">{{ s.number }}</td>
+            <td><strong>{{ s.name }}</strong></td>
+            <td>{{ s.year_of_study }}</td>
+            <td class="{{ 'text-green' if s.active else 'text-red' }}"><strong>{{ 'Active' if s.active else 'Inactive' }}</strong></td>
+            <td class="text-right">
+              <form method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="hidden" name="sem_id" value="{{ s.id }}" />
+                <button type="submit" class="btn btn-sm {{ 'btn-danger' if s.active else 'btn-success' }}">
+                  {{ 'Deactivate' if s.active else 'Activate' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header" style="margin-bottom: 0;">
+    <div>
+      <h2 class="card-title">{{ teacher.name }}</h2>
+      <p class="card-sub">{{ teacher.faculty_id }} · Department of {{ teacher.department }} · {{ teacher.email }}</p>
+    </div>
+    <a href="{{ url_for('mark_attendance') }}" class="btn btn-primary">Mark Attendance</a>
+  </div>
+</div>
+
+<div class="stats-grid stats-grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Assigned Subjects</div>
+    <div class="stat-value mono">{{ total_subjects }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Students in My Classes</div>
+    <div class="stat-value mono">{{ total_students }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Today's Classes Marked</div>
+    <div class="stat-value mono text-blue">{{ today_classes }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Overall Attendance</div>
+    <div class="stat-value mono {{ 'text-green' if overall_pct >= 75 else 'text-red' }}">{{ "%.1f"|format(overall_pct) }}%</div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header"><h2 class="card-title">Assigned Subjects &amp; Classes</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Subject</th>
+          <th>Class</th>
+          <th class="text-right">Present</th>
+          <th class="text-right">Absent</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in class_cards %}
+        <tr>
+          <td class="mono"><strong>{{ c.code }}</strong></td>
+          <td>{{ c.subject_name }}</td>
+          <td>{{ c.class_label }}</td>
+          <td class="text-right mono text-green">{{ c.present }}</td>
+          <td class="text-right mono text-red">{{ c.absent }}</td>
+          <td>
+            {% if c.total == 0 %}
+              <span class="card-sub">No classes yet</span>
+            {% else %}
+              <div class="progress-wrap">
+                <div class="progress-meta">
+                  <span class="mono {{ 'text-green' if c.pct >= 75 else 'text-red' }}">{{ "%.1f"|format(c.pct) }}%</span>
+                  <span class="{{ 'text-green' if c.pct >= 75 else 'text-red' }}">{{ 'Eligible' if c.pct >= 75 else 'Low' }}</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill {{ 'good' if c.pct >= 75 else 'low' }}" style="width: {{ c.pct }}%"></div>
+                </div>
+              </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center" style="padding: 24px; color: #64748b;">No subjects assigned yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h2 class="card-title">Recent Attendance Submissions</h2>
+    <a href="{{ url_for('attendance_records') }}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Period</th>
+          <th>Class</th>
+          <th>Subject</th>
+          <th class="text-right">Present / Total</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ses in recent_sessions %}
+        <tr>
+          <td class="mono">{{ ses.date }}</td>
+          <td class="mono">Period {{ ses.period }}</td>
+          <td>{{ ses.department }} Sem {{ ses.semester }} - {{ ses.section }}</td>
+          <td><span class="mono">{{ ses.code }}</span> · {{ ses.subject_name }}</td>
+          <td class="text-right mono">{{ ses.present_c }} / {{ ses.total_c }}</td>
+          <td class="text-right">
+            <a href="{{ url_for('edit_attendance', session_id=ses.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

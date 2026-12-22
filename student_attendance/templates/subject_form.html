@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 640px;">
+  <h2 class="card-title">{{ page_title }}</h2>
+  <form method="POST" style="margin-top: 16px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <div class="form-grid">
+      <div class="form-group form-grid-span2">
+        <label for="sub-name">Subject Name</label>
+        <input type="text" id="sub-name" name="name" value="{{ subject.name if subject else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label for="sub-code">Subject Code</label>
+        <input type="text" id="sub-code" name="code" value="{{ subject.code if subject else '' }}" required class="mono" />
+      </div>
+      <div class="form-group">
+        <label for="sub-credits">Credits</label>
+        <input type="number" id="sub-credits" name="credits" min="1" max="10" value="{{ subject.credits if subject else 4 }}" required />
+      </div>
+      <div class="form-group">
+        <label for="sub-dept">Department</label>
+        <select id="sub-dept" name="department">
+          {% for d in departments %}
+            <option value="{{ d.code }}" {% if subject and subject.department == d.code %}selected{% endif %}>{{ d.code }} — {{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="sub-sem">Semester</label>
+        <select id="sub-sem" name="semester">
+          {% for s in semesters %}
+            <option value="{{ s.number }}" {% if subject and subject.semester == s.number %}selected{% elif not subject and s.number == 4 %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="sub-type">Subject Type</label>
+        <select id="sub-type" name="subject_type">
+          {% for ct in class_types %}
+            <option value="{{ ct.name }}" {% if subject and subject.subject_type == ct.name %}selected{% endif %}>{{ ct.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="sub-teacher">Assigned Teacher</label>
+        <select id="sub-teacher" name="teacher_id">
+          <option value="">Unassigned</option>
+          {% for t in teachers %}
+            <option value="{{ t.id }}" {% if assigned_teacher_id == (t.id|string) %}selected{% endif %}>{{ t.name }} ({{ t.faculty_id }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group form-grid-span2">
+        <label>Assign Sections</label>
+        <div class="actions-row">
+          {% for sec in sections_list %}
+            <label class="radio-inline">
+              <input type="checkbox" name="sections" value="{{ sec.name }}" {% if sec.name in assigned_sections %}checked{% endif %} />
+              <span>Section {{ sec.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="actions-row" style="justify-content: flex-end;">
+      <a href="{{ url_for('subjects_list') }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Subject</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

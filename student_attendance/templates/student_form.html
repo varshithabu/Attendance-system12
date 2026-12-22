@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 640px;">
+  <h2 class="card-title">{{ page_title }}</h2>
+  <form method="POST" style="margin-top: 16px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <div class="form-grid">
+      <div class="form-group form-grid-span2">
+        <label for="st-name">Student Name</label>
+        <input type="text" id="st-name" name="name" value="{{ student.name if student else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label for="st-usn">USN / Roll Number</label>
+        <input type="text" id="st-usn" name="usn" value="{{ student.usn if student else '' }}" required class="mono" />
+      </div>
+      <div class="form-group">
+        <label for="st-phone">Phone Number</label>
+        <input type="text" id="st-phone" name="phone" value="{{ student.phone if student else '' }}" />
+      </div>
+      <div class="form-group form-grid-span2">
+        <label for="st-email">Email</label>
+        <input type="email" id="st-email" name="email" value="{{ student.email if student else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label for="st-ay">Academic Year</label>
+        <select id="st-ay" name="academic_year">
+          {% for y in academic_years %}
+            <option value="{{ y.name }}" {% if student and student.academic_year == y.name %}selected{% endif %}>{{ y.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="st-dept">Department</label>
+        <select id="st-dept" name="department">
+          {% for d in departments %}
+            <option value="{{ d.code }}" {% if student and student.department == d.code %}selected{% endif %}>{{ d.code }} — {{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="st-sem">Semester</label>
+        <select id="st-sem" name="semester">
+          {% for s in semesters %}
+            <option value="{{ s.number }}" {% if student and student.semester == s.number %}selected{% elif not student and s.number == 4 %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="st-sec">Section</label>
+        <select id="st-sec" name="section">
+          {% for s in sections %}
+            <option value="{{ s.name }}" {% if student and student.section == s.name %}selected{% endif %}>Section {{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="actions-row" style="justify-content: flex-end;">
+      <a href="{{ url_for('students_list') }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Student</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

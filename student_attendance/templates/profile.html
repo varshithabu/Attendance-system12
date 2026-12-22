@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 600px;">
+  <h2 class="card-title">My Profile</h2>
+  <p class="card-sub">{{ user.role | capitalize }} account · {{ user.email }}</p>
+  <form method="POST" style="margin-top: 16px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <div class="form-group">
+      <label for="full-name">Full Name</label>
+      <input type="text" id="full-name" name="full_name" value="{{ user.full_name }}" required />
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" value="{{ user.username }}" disabled />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" value="{{ user.email }}" disabled />
+      </div>
+    </div>
+    {% if extra %}
+      <div class="form-grid">
+        {% if user.role == 'teacher' %}
+          <div class="form-group">
+            <label>Faculty ID</label>
+            <input type="text" value="{{ extra.faculty_id }}" disabled class="mono" />
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <input type="text" value="{{ extra.department }}" disabled />
+          </div>
+        {% elif user.role == 'student' %}
+          <div class="form-group">
+            <label>USN</label>
+            <input type="text" value="{{ extra.usn }}" disabled class="mono" />
+          </div>
+          <div class="form-group">
+            <label>Class</label>
+            <input type="text" value="{{ extra.department }} Sem {{ extra.semester }} - {{ extra.section }}" disabled />
+          </div>
+        {% endif %}
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input type="text" id="phone" name="phone" value="{{ extra.phone or '' }}" />
+      </div>
+    {% endif %}
+    <div class="actions-row">
+      <button type="submit" class="btn btn-primary">Update Profile</button>
+      <a href="{{ url_for('change_password') }}" class="btn btn-secondary">Change Password</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

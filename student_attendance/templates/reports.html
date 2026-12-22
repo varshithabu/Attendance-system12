@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card no-print">
+  <div class="card-header">
+    <h2 class="card-title">{{ page_title }}</h2>
+    <div class="actions-row">
+      <a href="{{ url_for('reports_export', **filters) }}" class="btn btn-primary btn-sm">Download CSV</a>
+      <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm">Print Report</button>
+    </div>
+  </div>
+  <form method="GET" action="{{ url_for('reports') }}">
+    <input type="hidden" name="mode" value="{{ mode }}" />
+    <div class="form-grid-4">
+      {% if mode == 'monthly' %}
+        <div>
+          <label>Month</label>
+          <input type="month" name="month" value="{{ filters.get('month', '') }}" />
+        </div>
+      {% else %}
+        <div>
+          <label>Date</label>
+          <input type="date" name="date" value="{{ filters.get('date', '') }}" />
+        </div>
+      {% endif %}
+      <div>
+        <label>Department</label>
+        <select name="department">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+            <option value="{{ d.code }}" {% if filters.get('department') == d.code %}selected{% endif %}>{{ d.code }} — {{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Semester</label>
+        <select name="semester">
+          <option value="">All Semesters</option>
+          {% for s in semesters %}
+            <option value="{{ s.number }}" {% if filters.get('semester') == (s.number|string) %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Section</label>
+        <select name="section">
+          <option value="">All Sections</option>
+          {% for s in sections %}
+            <option value="{{ s.name }}" {% if filters.get('section') == s.name %}selected{% endif %}>Section {{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Class Type</label>
+        <select name="class_type">
+          <option value="">All Types</option>
+          {% for ct in class_types %}
+            <option value="{{ ct.name }}" {% if filters.get('class_type') == ct.name %}selected{% endif %}>{{ ct.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-grid-span2">
+        <label>Subject</label>
+        <select name="subject_id">
+          <option value="">All Subjects</option>
+          {% for sub in subjects %}
+            <option value="{{ sub.id }}" {% if filters.get('subject_id') == (sub.id|string) %}selected{% endif %}>{{ sub.code }} — {{ sub.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Student USN</label>
+        <input type="text" name="usn" value="{{ filters.get('usn', '') }}" placeholder="1CS24CS001" class="mono" />
+      </div>
+    </div>
+    <div class="actions-row" style="justify-content: flex-end; margin-top: 14px;">
+      <a href="{{ url_for('reports', mode=mode) }}" class="btn btn-secondary">Clear</a>
+      <button type="submit" class="btn btn-primary">Apply Filters</button>
+    </div>
+  </form>
+</div>
+
+<div class="stats-grid stats-grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Total Classes Conducted</div>
+    <div class="stat-value">{{ total_rows }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Attended</div>
+    <div class="stat-value text-green">{{ attended }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Absent</div>
+    <div class="stat-value text-red">{{ absent }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Attendance Percentage</div>
+    <div class="stat-value {{ 'text-green' if pct >= 75 else 'text-red' }}">{{ pct }}%</div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Period / Type</th>
+          <th>Class</th>
+          <th>Subject</th>
+          <th>USN</th>
+          <th>Student</th>
+          <th>Remarks</th>
+          <th class="text-right">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+          <tr>
+            <td class="mono">{{ r.date }}</td>
+            <td class="mono">P{{ r.period }} · {{ r.class_type }}</td>
+            <td>{{ r.department }} S{{ r.semester }}-{{ r.section }}</td>
+            <td><span class="mono"><strong>{{ r.subject_code }}</strong></span> {{ r.subject_name }}</td>
+            <td class="mono"><strong>{{ r.usn }}</strong></td>
+            <td>{{ r.student_name }}</td>
+            <td>{{ r.remarks or '—' }}</td>
+            <td class="text-right {{ 'text-green' if r.status == 'Present' else 'text-red' }}"><strong>{{ r.status }}</strong></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center">No attendance records match the selected filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total_rows > 0 %}
+    <div style="padding: 10px 16px; border-top: 1px solid var(--slate-100); font-size: 0.78rem; color: var(--slate-500);">
+      Showing {{ rows|length }} of {{ total_rows }} record(s) across {{ sessions_count }} session(s).
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

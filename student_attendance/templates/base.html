@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title or 'Student Attendance Management System' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar no-print">
+      <div class="sidebar-brand">
+        <span class="brand-mark">SA</span>
+        <span>Attendance System</span>
+      </div>
+      <nav class="sidebar-nav">
+        {% if current_user.role == 'admin' %}
+          <div class="nav-group-label">Overview</div>
+          <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+          <a href="{{ url_for('academic_overview') }}" class="nav-link {% if active_page == 'academic' %}active{% endif %}">Academic Management</a>
+
+          <div class="nav-group-label">Academic Setup</div>
+          <a href="{{ url_for('departments_manage') }}" class="nav-link {% if active_page == 'departments' %}active{% endif %}">Manage Departments</a>
+          <a href="{{ url_for('academic_years_manage') }}" class="nav-link {% if active_page == 'academic_years' %}active{% endif %}">Manage Academic Years</a>
+          <a href="{{ url_for('semesters_manage') }}" class="nav-link {% if active_page == 'semesters' %}active{% endif %}">Manage Semesters</a>
+          <a href="{{ url_for('sections_manage') }}" class="nav-link {% if active_page == 'sections' %}active{% endif %}">Manage Sections</a>
+          <a href="{{ url_for('subjects_list') }}" class="nav-link {% if active_page == 'subjects' %}active{% endif %}">Manage Subjects</a>
+
+          <div class="nav-group-label">People &amp; Schedule</div>
+          <a href="{{ url_for('students_list') }}" class="nav-link {% if active_page == 'students' %}active{% endif %}">Manage Students</a>
+          <a href="{{ url_for('teachers_list') }}" class="nav-link {% if active_page == 'teachers' %}active{% endif %}">Manage Teachers</a>
+          <a href="{{ url_for('allocations_manage') }}" class="nav-link {% if active_page == 'allocations' %}active{% endif %}">Teacher Subject Allocation</a>
+          <a href="{{ url_for('timetable_manage') }}" class="nav-link {% if active_page == 'timetable' %}active{% endif %}">Class Timetable</a>
+
+          <div class="nav-group-label">Attendance &amp; Reports</div>
+          <a href="{{ url_for('attendance_records') }}" class="nav-link {% if active_page == 'records' %}active{% endif %}">Attendance Records</a>
+          <a href="{{ url_for('shortage_report') }}" class="nav-link {% if active_page == 'shortage' %}active{% endif %}">Attendance Shortage</a>
+          <a href="{{ url_for('reports') }}" class="nav-link {% if active_page == 'reports' %}active{% endif %}">Reports</a>
+          <a href="{{ url_for('holidays_manage') }}" class="nav-link {% if active_page == 'holidays' %}active{% endif %}">Holidays</a>
+
+          <div class="nav-group-label">System</div>
+          <a href="{{ url_for('settings_manage') }}" class="nav-link {% if active_page == 'settings' %}active{% endif %}">Settings</a>
+          <a href="{{ url_for('profile_view') }}" class="nav-link {% if active_page == 'profile' %}active{% endif %}">My Profile</a>
+
+        {% elif current_user.role == 'teacher' %}
+          <div class="nav-group-label">Overview</div>
+          <a href="{{ url_for('teacher_dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a>
+          <a href="{{ url_for('teacher_assigned_subjects') }}" class="nav-link {% if active_page == 'my_subjects' %}active{% endif %}">My Assigned Subjects</a>
+          <a href="{{ url_for('teacher_classes') }}" class="nav-link {% if active_page == 'my_classes' %}active{% endif %}">My Classes</a>
+          <a href="{{ url_for('teacher_today_timetable') }}" class="nav-link {% if active_page == 'today_timetable' %}active{% endif %}">Today's Timetable</a>
+          <a href="{{ url_for('teacher_students') }}" class="nav-link {% if active_page == 'students' %}active{% endif %}">Student List</a>
+
+          <div class="nav-group-label">Attendance</div>
+          <a href="{{ url_for('mark_attendance') }}" class="nav-link {% if active_page == 'mark' %}active{% endif %}">Mark Attendance</a>
+          <a href="{{ url_for('attendance_records') }}?mode=edit" class="nav-link {% if active_page == 'edit_attendance' %}active{% endif %}">Edit Attendance</a>
+          <a href="{{ url_for('attendance_records') }}" class="nav-link {% if active_page == 'records' %}active{% endif %}">Attendance History</a>
+
+          <div class="nav-group-label">Analytics &amp; Reports</div>
+          <a href="{{ url_for('teacher_subject_wise') }}" class="nav-link {% if active_page == 'subject_wise' %}active{% endif %}">Subject-Wise Attendance</a>
+          <a href="{{ url_for('teacher_student_wise') }}" class="nav-link {% if active_page == 'student_wise' %}active{% endif %}">Student-Wise Attendance</a>
+          <a href="{{ url_for('shortage_report') }}" class="nav-link {% if active_page == 'shortage' %}active{% endif %}">Attendance Shortage</a>
+          <a href="{{ url_for('reports', mode='daily') }}" class="nav-link {% if active_page == 'daily_reports' %}active{% endif %}">Daily Reports</a>
+          <a href="{{ url_for('reports', mode='monthly') }}" class="nav-link {% if active_page == 'monthly_reports' %}active{% endif %}">Monthly Reports</a>
+          <a href="{{ url_for('reports', mode='download') }}" class="nav-link {% if active_page == 'download_reports' %}active{% endif %}">Download Reports</a>
+
+          <div class="nav-group-label">Account</div>
+          <a href="{{ url_for('profile_view') }}" class="nav-link {% if active_page == 'profile' %}active{% endif %}">My Profile</a>
+          <a href="{{ url_for('change_password') }}" class="nav-link {% if active_page == 'password' %}active{% endif %}">Change Password</a>
+
+        {% else %}
+          <a href="{{ url_for('student_dashboard') }}" class="nav-link active">Dashboard</a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-name">{{ current_user.name }}</div>
+        <div class="user-meta">
+          {{ current_user.role | capitalize }}
+          {% if current_user.usn %} · {{ current_user.usn }}{% elif current_user.faculty_id %} · {{ current_user.faculty_id }}{% endif %}
+        </div>
+        <form action="{{ url_for('logout') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-secondary btn-block">Logout</button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar no-print">
+        <h1>{{ page_title }}</h1>
+        <span class="topbar-date">{{ today_label }}</span>
+      </header>
+      <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, msg in messages %}
+              <div class="alert alert-{{ 'success' if category == 'success' else 'error' }} no-print">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

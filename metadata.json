@@ -1,0 +1,6 @@
+{
+  "name": "Student Attendance Management System",
+  "description": "Web application for managing student records, faculty assignments, daily classroom attendance, and attendance reports with role-based dashboards for Admin, Teacher, and Student.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

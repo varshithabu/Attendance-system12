@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2 class="card-title">Select Academic Class &amp; Session</h2>
+  <p class="card-sub">Options load dynamically from SQLite in order: Academic Year → Department → Year of Study → Semester → Section → Subject.</p>
+  <form method="GET" action="{{ url_for('mark_attendance') }}" data-dynamic-cascade style="margin-top: 16px;">
+    <div class="form-grid-4">
+      <div>
+        <label for="att-ay">Academic Year</label>
+        <select id="att-ay" name="academic_year" required data-selected="{{ selected.academic_year if selected else '' }}"></select>
+      </div>
+      <div>
+        <label for="att-dept">Department</label>
+        <select id="att-dept" name="department" required data-selected="{{ selected.department if selected else request.args.get('department', '') }}"></select>
+      </div>
+      <div>
+        <label for="att-yos">Year of Study</label>
+        <select id="att-yos" name="year_of_study" required data-selected="{{ selected.year_of_study if selected else '' }}"></select>
+      </div>
+      <div>
+        <label for="att-sem">Semester</label>
+        <select id="att-sem" name="semester" required data-selected="{{ selected.semester if selected else request.args.get('semester', '') }}"></select>
+      </div>
+      <div>
+        <label for="att-sec">Section</label>
+        <select id="att-sec" name="section" required data-selected="{{ selected.section if selected else request.args.get('section', '') }}"></select>
+      </div>
+      <div class="form-grid-span2">
+        <label for="att-sub">Subject</label>
+        <select id="att-sub" name="subject_id" required data-selected="{{ selected.subject_id if selected else request.args.get('subject_id', '') }}"></select>
+      </div>
+      <div>
+        <label for="att-type">Class Type</label>
+        <select id="att-type" name="class_type" required data-selected="{{ selected.class_type if selected else '' }}"></select>
+      </div>
+      <div>
+        <label for="att-date">Date</label>
+        <input type="date" id="att-date" name="date" value="{{ selected.date if selected else default_date }}" required />
+      </div>
+      <div>
+        <label for="att-period">Period</label>
+        <select id="att-period" name="period" required data-selected="{{ selected.period if selected else 3 }}"></select>
+      </div>
+      <div>
+        <label for="att-start">Start Time</label>
+        <input type="time" id="att-start" name="start_time" value="{{ selected.start_time if selected else '' }}" required />
+      </div>
+      <div>
+        <label for="att-end">End Time</label>
+        <input type="time" id="att-end" name="end_time" value="{{ selected.end_time if selected else '' }}" required />
+      </div>
+    </div>
+    <div class="actions-row" style="justify-content: flex-end; margin-top: 14px;">
+      <button type="submit" class="btn btn-primary">Load Students</button>
+    </div>
+  </form>
+</div>
+
+{% if selected %}
+  {% if holiday %}
+    <div class="alert alert-warning">
+      Note: {{ selected.date }} is marked as an academic holiday ({{ holiday.title }}).
+    </div>
+  {% endif %}
+
+  {% if existing_session %}
+    <div class="alert alert-warning actions-row" style="justify-content: space-between;">
+      <div>
+        <strong>Attendance already submitted for this class, subject, date, and period.</strong><br />
+        Duplicate submissions are prevented. Edit the existing session instead.
+      </div>
+      <a href="{{ url_for('edit_attendance', session_id=existing_session.id) }}" class="btn btn-primary btn-sm">Edit Existing Attendance</a>
+    </div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('mark_attendance') }}" class="table-card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <input type="hidden" name="academic_year" value="{{ selected.academic_year }}" />
+    <input type="hidden" name="department" value="{{ selected.department }}" />
+    <input type="hidden" name="year_of_study" value="{{ selected.year_of_study }}" />
+    <input type="hidden" name="semester" value="{{ selected.semester }}" />
+    <input type="hidden" name="section" value="{{ selected.section }}" />
+    <input type="hidden" name="subject_id" value="{{ selected.subject_id }}" />
+    <input type="hidden" name="class_type" value="{{ selected.class_type }}" />
+    <input type="hidden" name="date" value="{{ selected.date }}" />
+    <input type="hidden" name="period" value="{{ selected.period }}" />
+    <input type="hidden" name="start_time" value="{{ selected.start_time }}" />
+    <input type="hidden" name="end_time" value="{{ selected.end_time }}" />
+
+    <div class="att-toolbar">
+      <div class="att-counters">
+        <span>Total: <strong id="att-total-count" class="mono">{{ students|length }}</strong></span>
+        <span class="text-green">Present: <strong id="att-present-count" class="mono">{{ students|length }}</strong></span>
+        <span class="text-red">Absent: <strong id="att-absent-count" class="mono">0</strong></span>
+      </div>
+      <div class="actions-row">
+        <button type="button" id="btn-mark-all-present" class="btn btn-success btn-sm">Mark All Present</button>
+        <button type="button" id="btn-mark-all-absent" class="btn btn-danger btn-sm">Mark All Absent</button>
+        <button type="button" id="btn-reset-attendance" class="btn btn-secondary btn-sm">Reset</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="attendance-marking-table">
+        <thead>
+          <tr>
+            <th style="width: 70px;">S.No.</th>
+            <th>USN</th>
+            <th>Student Name</th>
+            <th class="text-center">Present</th>
+            <th class="text-center">Absent</th>
+            <th>Remarks (optional)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for st in students %}
+            <tr data-student-row>
+              <td class="mono">{{ loop.index }}</td>
+              <td class="mono"><strong>{{ st.usn }}</strong></td>
+              <td><strong>{{ st.name }}</strong></td>
+              <td class="text-center">
+                <label class="radio-inline text-green">
+                  <input type="radio" name="status_{{ st.id }}" value="Present" checked />
+                  <span>Present</span>
+                </label>
+              </td>
+              <td class="text-center">
+                <label class="radio-inline text-red">
+                  <input type="radio" name="status_{{ st.id }}" value="Absent" />
+                  <span>Absent</span>
+                </label>
+              </td>
+              <td>
+                <input type="text" name="remarks_{{ st.id }}" class="remarks-input" maxlength="200" placeholder="Late, medical, OD..." />
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center">No students enrolled in this class section.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if students %}
+      <div class="att-toolbar" style="border-top: 1px solid var(--slate-200); border-bottom: none;">
+        <span style="font-size: 0.82rem; color: var(--slate-600);">
+          {{ selected.academic_year }} · {{ selected.subject_code }} — {{ selected.subject_name }} · {{ selected.class_type }} · {{ selected.date }} · Period {{ selected.period }} ({{ selected.start_time }}–{{ selected.end_time }})
+        </span>
+        <button type="submit" class="btn btn-primary" {% if existing_session %}disabled{% endif %}>
+          Submit Attendance
+        </button>
+      </div>
+    {% endif %}
+  </form>
+{% endif %}
+{% endblock %}

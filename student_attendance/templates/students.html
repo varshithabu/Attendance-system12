@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <form method="GET" class="actions-row" style="justify-content: space-between;">
+    <div class="actions-row" style="flex: 1;">
+      <input type="text" name="search" value="{{ search }}" placeholder="Search by name, USN, or email" style="max-width: 260px;" />
+      <select name="department" style="max-width: 230px;">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+          <option value="{{ d.code }}" {% if dept == d.code %}selected{% endif %}>{{ d.code }} — {{ d.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="section" style="max-width: 150px;">
+        <option value="">All Sections</option>
+        {% for s in sections %}
+          <option value="{{ s.name }}" {% if section == s.name %}selected{% endif %}>Section {{ s.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+    </div>
+    <a href="{{ url_for('student_add') }}" class="btn btn-primary">+ Add Student</a>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>USN</th>
+          <th>Student Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Semester</th>
+          <th>Section</th>
+          <th>Phone</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for st in students %}
+          <tr>
+            <td class="mono"><strong>{{ st.usn }}</strong></td>
+            <td><strong>{{ st.name }}</strong></td>
+            <td>{{ st.email }}</td>
+            <td>{{ st.department }}</td>
+            <td class="mono">{{ st.semester }}</td>
+            <td>{{ st.section }}</td>
+            <td class="mono">{{ st.phone or '—' }}</td>
+            <td class="text-right">
+              <div class="actions-row" style="justify-content: flex-end;">
+                <a href="{{ url_for('student_edit', student_id=st.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                <form method="POST" action="{{ url_for('student_delete', student_id=st.id) }}" data-confirm="Delete {{ st.name }} ({{ st.usn }})?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center">No student records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

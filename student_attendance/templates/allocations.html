@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2 class="card-title">Assign Teacher to Subject &amp; Class</h2>
+  <p class="card-sub">Dropdowns load dynamically from SQLite in order: Academic Year → Department → Year of Study → Semester → Section → Subject.</p>
+  <form method="POST" data-dynamic-cascade data-allow-all-subjects="1" style="margin-top: 14px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <input type="hidden" name="action" value="add" />
+    <div class="form-grid-4">
+      <div>
+        <label>Teacher</label>
+        <select name="teacher_id" required>
+          {% for t in teachers %}
+            <option value="{{ t.id }}">{{ t.name }} ({{ t.faculty_id }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Academic Year</label>
+        <select name="academic_year" required></select>
+      </div>
+      <div>
+        <label>Department</label>
+        <select name="department" required></select>
+      </div>
+      <div>
+        <label>Year of Study</label>
+        <select name="year_of_study" required></select>
+      </div>
+      <div>
+        <label>Semester</label>
+        <select name="semester" required></select>
+      </div>
+      <div>
+        <label>Section</label>
+        <select name="section" required></select>
+      </div>
+      <div>
+        <label>Subject</label>
+        <select name="subject_id" required></select>
+      </div>
+      <div>
+        <label>Class Type</label>
+        <select name="class_type" required></select>
+      </div>
+    </div>
+    <div class="actions-row" style="justify-content: flex-end; margin-top: 14px;">
+      <button type="submit" class="btn btn-primary">Add Allocation</button>
+    </div>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h2 class="card-title">Active Teacher Allocations</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Teacher</th>
+          <th>Academic Year</th>
+          <th>Department</th>
+          <th>Class</th>
+          <th>Subject</th>
+          <th>Type</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in allocations %}
+          <tr>
+            <td><strong>{{ a.teacher_name }}</strong> <span class="mono" style="color:var(--slate-500); font-size:0.78rem;">{{ a.faculty_id }}</span></td>
+            <td class="mono">{{ a.academic_year }}</td>
+            <td>{{ a.department }}</td>
+            <td>Sem {{ a.semester }} - Sec {{ a.section }}</td>
+            <td><span class="mono"><strong>{{ a.subject_code }}</strong></span> {{ a.subject_name }}</td>
+            <td>{{ a.class_type }}</td>
+            <td class="text-right">
+              <form method="POST" data-confirm="Remove this allocation?" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="hidden" name="action" value="delete" />
+                <input type="hidden" name="alloc_id" value="{{ a.id }}" />
+                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center">No teacher allocations found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="table-card">
+  <div class="table-card-header">
+    <h2 class="card-title">Students in Assigned Classes</h2>
+    <span class="card-sub">{{ students|length }} student(s)</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>USN</th>
+          <th>Student Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Semester</th>
+          <th>Section</th>
+          <th>Phone</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for st in students %}
+        <tr>
+          <td class="mono"><strong>{{ st.usn }}</strong></td>
+          <td>{{ st.name }}</td>
+          <td>{{ st.email }}</td>
+          <td>{{ st.department }}</td>
+          <td class="mono">{{ st.semester }}</td>
+          <td>{{ st.section }}</td>
+          <td class="mono">{{ st.phone or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center" style="padding: 28px; color: #64748b;">No students found in your assigned classes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

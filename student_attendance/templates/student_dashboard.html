@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header" style="margin-bottom: 0;">
+    <div>
+      <h2 class="card-title" style="font-size: 1.2rem;">{{ profile.name }}</h2>
+      <p class="card-sub">USN: <strong class="mono">{{ profile.usn }}</strong> · {{ profile.department }}, Semester {{ profile.semester }}, Section {{ profile.section }} · {{ profile.email }}</p>
+    </div>
+    <button type="button" onclick="window.print()" class="btn btn-secondary btn-sm no-print">Print Summary</button>
+  </div>
+</div>
+
+<div class="stats-grid stats-grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Overall Attendance</div>
+    <div class="stat-value mono {{ 'text-green' if overall_pct >= 75 else 'text-red' }}">{{ "%.1f"|format(overall_pct) }}%</div>
+    <div class="progress-track" style="margin-top: 8px;">
+      <div class="progress-fill {{ 'good' if overall_pct >= 75 else 'low' }}" style="width: {{ overall_pct }}%"></div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Classes Conducted</div>
+    <div class="stat-value mono">{{ total_conducted }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Classes Attended</div>
+    <div class="stat-value mono text-green">{{ total_attended }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Classes Absent</div>
+    <div class="stat-value mono text-red">{{ total_absent }}</div>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <div>
+      <h2 class="card-title">Subject-wise Attendance</h2>
+      <p class="card-sub">Green for 75% and above · Red for below 75%</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Subject Name</th>
+          <th class="text-right">Total Classes</th>
+          <th class="text-right">Present</th>
+          <th class="text-right">Absent</th>
+          <th>Attendance Percentage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in subjects %}
+        <tr>
+          <td>
+            <strong>{{ s.name }}</strong>
+            <div class="card-sub mono">{{ s.code }}</div>
+          </td>
+          <td class="text-right mono">{{ s.total }}</td>
+          <td class="text-right mono text-green">{{ s.present }}</td>
+          <td class="text-right mono text-red">{{ s.absent }}</td>
+          <td>
+            {% if s.total == 0 %}
+              <span class="card-sub">No classes conducted</span>
+            {% else %}
+              <div class="progress-wrap">
+                <div class="progress-meta">
+                  <span class="mono {{ 'text-green' if s.pct >= 75 else 'text-red' }}">{{ "%.1f"|format(s.pct) }}%</span>
+                  <span class="{{ 'text-green' if s.pct >= 75 else 'text-red' }}">{{ 'Eligible' if s.pct >= 75 else 'Low' }}</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill {{ 'good' if s.pct >= 75 else 'low' }}" style="width: {{ s.pct }}%"></div>
+                </div>
+              </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header"><h2 class="card-title">Attendance History</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Period</th>
+          <th>Subject</th>
+          <th>Faculty</th>
+          <th class="text-right">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in history %}
+        <tr>
+          <td class="mono">{{ h.date }}</td>
+          <td class="mono">Period {{ h.period }}</td>
+          <td>{{ h.subject_name }} <span class="card-sub mono">{{ h.code }}</span></td>
+          <td>{{ h.teacher_name }}</td>
+          <td class="text-right {{ 'text-green' if h.status == 'Present' else 'text-red' }}"><strong>{{ h.status }}</strong></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center" style="padding: 24px; color: #64748b;">No attendance records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

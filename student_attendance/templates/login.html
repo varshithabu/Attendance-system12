@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Student Attendance Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="login-grid">
+    <section class="login-hero">
+      <div class="login-brand">
+        <span class="login-brand-icon">SA</span>
+        <span>Campus Attendance</span>
+      </div>
+      <div>
+        <h1>Student Attendance Management System</h1>
+        <p>Record daily classroom attendance, track subject-wise percentages automatically, and generate printable CSV reports from a single academic portal.</p>
+        <div class="login-stats">
+          <div><strong class="mono">3</strong><span>User Roles</span></div>
+          <div><strong class="mono">75%</strong><span>Eligibility Rule</span></div>
+          <div><strong class="mono">CSV</strong><span>Report Export</span></div>
+        </div>
+      </div>
+      <div style="font-size: 0.78rem; color: #dbeafe;">Department Academic Records Portal · Role-Based Access</div>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <h2>Sign in to continue</h2>
+        <p class="login-subtitle">Select your role and enter your account credentials.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">{{ msg }}</div>
+          {% endfor %}
+        {% endwith %}
+
+        {% if error %}
+          <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" id="role-input" name="role" value="{{ selected_role or 'admin' }}" />
+
+          <div class="form-group">
+            <label>Role</label>
+            <div class="role-tabs">
+              <button type="button" class="role-tab {% if (selected_role or 'admin') == 'admin' %}active{% endif %}" data-role-tab="admin">Admin</button>
+              <button type="button" class="role-tab {% if selected_role == 'teacher' %}active{% endif %}" data-role-tab="teacher">Teacher</button>
+              <button type="button" class="role-tab {% if selected_role == 'student' %}active{% endif %}" data-role-tab="student">Student</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="identifier">Username or email</label>
+            <input id="identifier" name="identifier" type="text" required value="{{ identifier or '' }}" placeholder="admin@example.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input id="password" name="password" type="password" required placeholder="Enter your password" style="padding-right: 64px;" />
+              <button type="button" class="password-toggle" data-toggle-password="password">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+
+        <div class="demo-box">
+          <p>Demo accounts (click to autofill)</p>
+          <div class="demo-list">
+            <button type="button" class="demo-item" data-demo-role="admin" data-demo-email="admin@example.com" data-demo-password="Admin@123">
+              <span><strong>Admin</strong> · <span class="mono">admin@example.com</span></span>
+              <span class="mono">Admin@123</span>
+            </button>
+            <button type="button" class="demo-item" data-demo-role="teacher" data-demo-email="teacher@example.com" data-demo-password="Teacher@123">
+              <span><strong>Teacher</strong> · <span class="mono">teacher@example.com</span></span>
+              <span class="mono">Teacher@123</span>
+            </button>
+            <button type="button" class="demo-item" data-demo-role="student" data-demo-email="student@example.com" data-demo-password="Student@123">
+              <span><strong>Student</strong> · <span class="mono">student@example.com</span></span>
+              <span class="mono">Student@123</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

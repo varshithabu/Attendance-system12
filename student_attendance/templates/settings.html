@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 640px;">
+  <h2 class="card-title">System Settings</h2>
+  <p class="card-sub">Configure institution details and attendance shortage threshold.</p>
+  <form method="POST" style="margin-top: 16px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <div class="form-group">
+      <label for="inst-name">Institution Name</label>
+      <input type="text" id="inst-name" name="institution_name" value="{{ cfg.get('institution_name', '') }}" required />
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="att-threshold">Attendance Threshold (%)</label>
+        <input type="number" id="att-threshold" name="attendance_threshold" min="50" max="100" value="{{ cfg.get('attendance_threshold', '75') }}" required />
+      </div>
+      <div class="form-group">
+        <label for="def-mins">Default Period Length (min)</label>
+        <input type="number" id="def-mins" name="default_period_minutes" min="30" max="180" value="{{ cfg.get('default_period_minutes', '60') }}" required />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="def-ay">Default Academic Year</label>
+      <select id="def-ay" name="default_academic_year">
+        {% for y in years %}
+          <option value="{{ y.name }}" {% if cfg.get('default_academic_year') == y.name %}selected{% endif %}>{{ y.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+  </form>
+</div>
+{% endblock %}

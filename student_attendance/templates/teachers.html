@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="actions-row" style="justify-content: space-between;">
+    <span class="card-sub">Manage faculty profiles and assigned subjects.</span>
+    <a href="{{ url_for('teacher_add') }}" class="btn btn-primary">+ Add Teacher</a>
+  </div>
+</div>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Faculty ID</th>
+          <th>Teacher Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Assigned Subjects</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in teachers %}
+        <tr>
+          <td class="mono"><strong>{{ t.info.faculty_id }}</strong></td>
+          <td>{{ t.info.name }}</td>
+          <td>{{ t.info.email }}</td>
+          <td>{{ t.info.department }}</td>
+          <td>
+            {% for a in t.assignments %}
+              <div><span class="mono">{{ a.code }}</span> {{ a.name }} · Sem {{ a.semester }} Sec {{ a.section }}</div>
+            {% else %}
+              <span class="card-sub">None assigned</span>
+            {% endfor %}
+          </td>
+          <td class="text-right">
+            <div class="actions-row" style="justify-content: flex-end;">
+              <a href="{{ url_for('teacher_edit', teacher_id=t.info.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+              <form method="POST" action="{{ url_for('teacher_delete', teacher_id=t.info.id) }}" data-confirm="Delete {{ t.info.name }} ({{ t.info.faculty_id }})?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

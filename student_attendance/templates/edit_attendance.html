@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <div class="card-header" style="margin-bottom: 0;">
+    <div>
+      <a href="{{ url_for('attendance_records') }}" style="font-size: 0.82rem;">&larr; Back to Attendance Records</a>
+      <h2 class="card-title" style="margin-top: 6px;">{{ ses.code }} — {{ ses.subject_name }}</h2>
+      <p class="card-sub">
+        {{ ses.date }} · Period {{ ses.period }} ({{ ses.start_time }}–{{ ses.end_time }}) · {{ ses.class_type }} · {{ ses.department }} Sem {{ ses.semester }} Section {{ ses.section }} · {{ ses.teacher_name }}
+      </p>
+    </div>
+    <div class="actions-row">
+      <button type="button" id="btn-mark-all-present" class="btn btn-success btn-sm">Mark All Present</button>
+      <button type="button" id="btn-mark-all-absent" class="btn btn-danger btn-sm">Mark All Absent</button>
+    </div>
+  </div>
+</div>
+
+<form method="POST" class="table-card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+  <div class="att-toolbar">
+    <div class="att-counters">
+      <span>Total: <strong id="att-total-count" class="mono">{{ records|length }}</strong></span>
+      <span class="text-green">Present: <strong id="att-present-count" class="mono">0</strong></span>
+      <span class="text-red">Absent: <strong id="att-absent-count" class="mono">0</strong></span>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table id="attendance-marking-table">
+      <thead>
+        <tr>
+          <th style="width: 70px;">S.No.</th>
+          <th>USN</th>
+          <th>Student Name</th>
+          <th class="text-center">Present</th>
+          <th class="text-center">Absent</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+          <tr data-student-row class="{% if r.status == 'Absent' %}row-absent{% endif %}">
+            <td class="mono">{{ loop.index }}</td>
+            <td class="mono"><strong>{{ r.usn }}</strong></td>
+            <td><strong>{{ r.name }}</strong></td>
+            <td class="text-center">
+              <label class="radio-inline text-green">
+                <input type="radio" name="status_{{ r.student_id }}" value="Present" {% if r.status == 'Present' %}checked{% endif %} />
+                <span>Present</span>
+              </label>
+            </td>
+            <td class="text-center">
+              <label class="radio-inline text-red">
+                <input type="radio" name="status_{{ r.student_id }}" value="Absent" {% if r.status == 'Absent' %}checked{% endif %} />
+                <span>Absent</span>
+              </label>
+            </td>
+            <td>
+              <input type="text" name="remarks_{{ r.student_id }}" value="{{ r.remarks or '' }}" maxlength="200" placeholder="Optional note" />
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="att-toolbar" style="justify-content: flex-end; border-top: 1px solid var(--slate-200); border-bottom: none;">
+    <a href="{{ url_for('attendance_records') }}" class="btn btn-secondary">Cancel</a>
+    <button type="submit" class="btn btn-primary">Save Updated Attendance</button>
+  </div>
+</form>
+{% endblock %}

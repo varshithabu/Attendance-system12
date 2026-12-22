@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <form method="GET" class="actions-row" style="gap: 12px;">
+    <input type="date" name="date" value="{{ date_filter }}" style="max-width: 190px;" />
+    <select name="section" style="max-width: 180px;">
+      <option value="">All Sections</option>
+      {% for s in sections %}
+        <option value="{{ s.name }}" {% if section_filter == s.name %}selected{% endif %}>Section {{ s.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{{ url_for('attendance_records') }}" class="btn btn-secondary">Clear</a>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Period / Type</th>
+          <th>Class</th>
+          <th>Subject</th>
+          <th>Faculty</th>
+          <th class="text-right">P / A</th>
+          <th>Rate</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ses in sessions %}
+          <tr>
+            <td class="mono">{{ ses.date }}</td>
+            <td class="mono">P{{ ses.period }} · {{ ses.class_type }}</td>
+            <td>{{ ses.department }} Sem {{ ses.semester }} - {{ ses.section }}</td>
+            <td><strong>{{ ses.subject_name }}</strong><br /><span class="mono" style="font-size:0.78rem; color:var(--slate-500);">{{ ses.code }}</span></td>
+            <td>{{ ses.teacher_name }}</td>
+            <td class="text-right mono"><span class="text-green">{{ ses.present_c }}</span> / <span class="text-red">{{ ses.absent_c }}</span></td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-meta {{ 'text-green' if ses.pct >= 75 else 'text-red' }}">
+                  <span>{{ ses.pct }}%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill {{ 'good' if ses.pct >= 75 else 'low' }}" style="width: {{ ses.pct }}%;"></div>
+                </div>
+              </div>
+            </td>
+            <td class="text-right">
+              <div class="actions-row" style="justify-content: flex-end;">
+                <a href="{{ url_for('edit_attendance', session_id=ses.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                <form method="POST" action="{{ url_for('delete_attendance', session_id=ses.id) }}" data-confirm="Delete this attendance session?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="text-center">No attendance sessions found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

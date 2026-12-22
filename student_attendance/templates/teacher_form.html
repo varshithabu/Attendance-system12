@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="max-width: 720px;">
+  <h2 class="card-title">{{ page_title }}</h2>
+  <form method="POST" style="margin-top: 16px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <div class="form-grid">
+      <div class="form-group form-grid-span2">
+        <label for="t-name">Teacher Name</label>
+        <input type="text" id="t-name" name="name" value="{{ teacher.name if teacher else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label for="t-fac">Faculty ID</label>
+        <input type="text" id="t-fac" name="faculty_id" value="{{ teacher.faculty_id if teacher else '' }}" required class="mono" />
+      </div>
+      <div class="form-group">
+        <label for="t-dept">Department</label>
+        <select id="t-dept" name="department">
+          {% for d in departments %}
+            <option value="{{ d.code }}" {% if teacher and teacher.department == d.code %}selected{% endif %}>{{ d.code }} — {{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="t-email">Email</label>
+        <input type="email" id="t-email" name="email" value="{{ teacher.email if teacher else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label for="t-phone">Phone</label>
+        <input type="text" id="t-phone" name="phone" value="{{ teacher.phone if teacher else '' }}" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Assign Subjects</label>
+      <div class="form-grid" style="max-height: 220px; overflow-y: auto; border: 1px solid var(--slate-200); padding: 12px; border-radius: 8px;">
+        {% for sub in subjects %}
+          <label class="radio-inline" style="font-weight: 500;">
+            <input type="checkbox" name="subject_ids" value="{{ sub.id }}" {% if sub.id in assigned_subject_ids %}checked{% endif %} />
+            <span><strong class="mono">{{ sub.code }}</strong> {{ sub.name }} ({{ sub.department }} S{{ sub.semester }})</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Sections</label>
+      <div class="actions-row">
+        {% for sec in sections_list %}
+          <label class="radio-inline">
+            <input type="checkbox" name="sections" value="{{ sec.name }}" {% if sec.name in assigned_sections %}checked{% endif %} />
+            <span>Section {{ sec.name }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="actions-row" style="justify-content: flex-end;">
+      <a href="{{ url_for('teachers_list') }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Teacher</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

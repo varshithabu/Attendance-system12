@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2 class="card-title">Add Academic Year</h2>
+  <form method="POST" class="form-grid" style="margin-top: 14px; align-items: end; max-width: 560px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <input type="hidden" name="action" value="add" />
+    <div>
+      <label for="ay-name">Academic Year</label>
+      <input type="text" id="ay-name" name="name" required placeholder="2028–2029" class="mono" />
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary btn-block">Add Academic Year</button>
+    </div>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h2 class="card-title">Academic Years</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Academic Year</th>
+          <th>Current</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for y in years %}
+          <tr>
+            <td class="mono"><strong>{{ y.name }}</strong></td>
+            <td>{{ 'Current Year' if y.is_current else '—' }}</td>
+            <td class="{{ 'text-green' if y.active else 'text-red' }}"><strong>{{ 'Active' if y.active else 'Inactive' }}</strong></td>
+            <td class="text-right">
+              <div class="actions-row" style="justify-content: flex-end;">
+                {% if not y.is_current %}
+                  <form method="POST" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                    <input type="hidden" name="action" value="set_current" />
+                    <input type="hidden" name="ay_id" value="{{ y.id }}" />
+                    <button type="submit" class="btn btn-secondary btn-sm">Set Current</button>
+                  </form>
+                {% endif %}
+                <form method="POST" style="display:inline;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <input type="hidden" name="action" value="toggle" />
+                  <input type="hidden" name="ay_id" value="{{ y.id }}" />
+                  <button type="submit" class="btn btn-sm {{ 'btn-danger' if y.active else 'btn-success' }}">
+                    {{ 'Deactivate' if y.active else 'Activate' }}
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

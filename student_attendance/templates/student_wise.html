@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="table-card">
+  <div class="table-card-header">
+    <h2 class="card-title">Student-Wise Attendance Summary</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>USN</th>
+          <th>Student Name</th>
+          <th>Class</th>
+          <th class="text-right">Conducted</th>
+          <th class="text-right">Present</th>
+          <th class="text-right">Absent</th>
+          <th>Percentage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td class="mono"><strong>{{ item.usn }}</strong></td>
+            <td><strong>{{ item.name }}</strong></td>
+            <td>{{ item.department }} Sem {{ item.semester }} - {{ item.section }}</td>
+            <td class="text-right mono">{{ item.total_c }}</td>
+            <td class="text-right mono text-green">{{ item.present_c }}</td>
+            <td class="text-right mono text-red">{{ item.absent_c }}</td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-meta {{ 'text-green' if item.pct >= 75 else 'text-red' }}">
+                  <span>{{ item.pct }}%</span>
+                  <span>{{ 'Good' if item.pct >= 75 else 'Low' }}</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill {{ 'good' if item.pct >= 75 else 'low' }}" style="width: {{ item.pct }}%;"></div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center">No student attendance records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

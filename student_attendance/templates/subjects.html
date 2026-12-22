@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <form method="GET" class="actions-row" style="justify-content: space-between;">
+    <div class="actions-row" style="flex: 1;">
+      <input type="text" name="search" value="{{ search }}" placeholder="Search code or subject name" style="max-width: 240px;" />
+      <select name="department" style="max-width: 240px;">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+          <option value="{{ d.code }}" {% if dept == d.code %}selected{% endif %}>{{ d.code }} — {{ d.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="semester" style="max-width: 160px;">
+        <option value="">All Semesters</option>
+        {% for s in semesters %}
+          <option value="{{ s.number }}" {% if sem == (s.number|string) %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary">Filter</button>
+    </div>
+    <a href="{{ url_for('subject_add') }}" class="btn btn-primary">+ Add Subject</a>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Subject Name</th>
+          <th>Department / Sem</th>
+          <th>Type</th>
+          <th class="text-right">Credits</th>
+          <th>Assigned Teacher</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in subjects %}
+          <tr>
+            <td class="mono"><strong>{{ item.info.code }}</strong></td>
+            <td><strong>{{ item.info.name }}</strong></td>
+            <td>{{ item.info.department }} · Sem {{ item.info.semester }}</td>
+            <td>{{ item.info.subject_type }}</td>
+            <td class="text-right mono">{{ item.info.credits }}</td>
+            <td>
+              {% for t in item.teachers %}
+                <div style="font-size: 0.82rem;">{{ t.name }} (Sec {{ t.section }})</div>
+              {% else %}
+                <span style="color: var(--slate-500); font-size: 0.82rem;">Unassigned</span>
+              {% endfor %}
+            </td>
+            <td class="text-right">
+              <div class="actions-row" style="justify-content: flex-end;">
+                <a href="{{ url_for('subject_edit', subject_id=item.info.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                <form method="POST" action="{{ url_for('subject_delete', subject_id=item.info.id) }}" data-confirm="Delete {{ item.info.code }}?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center">No subjects match the current filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2 class="card-title">Add Academic Holiday</h2>
+  <form method="POST" class="form-grid-4" style="margin-top: 14px; align-items: end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <input type="hidden" name="action" value="add" />
+    <div>
+      <label for="hol-date">Date</label>
+      <input type="date" id="hol-date" name="date" required />
+    </div>
+    <div>
+      <label for="hol-title">Holiday Title</label>
+      <input type="text" id="hol-title" name="title" required placeholder="Founder's Day" />
+    </div>
+    <div>
+      <label for="hol-desc">Description</label>
+      <input type="text" id="hol-desc" name="description" placeholder="Optional note" />
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary btn-block">Add Holiday</button>
+    </div>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h2 class="card-title">Holiday Calendar</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Title</th>
+          <th>Description</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in holidays %}
+          <tr>
+            <td class="mono">{{ h.date }}</td>
+            <td><strong>{{ h.title }}</strong></td>
+            <td>{{ h.description or '—' }}</td>
+            <td class="text-right">
+              <form method="POST" data-confirm="Delete this holiday?" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="hidden" name="action" value="delete" />
+                <input type="hidden" name="holiday_id" value="{{ h.id }}" />
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4" class="text-center">No holidays recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

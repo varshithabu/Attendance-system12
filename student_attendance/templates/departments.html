@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2 class="card-title">Add Department</h2>
+  <form method="POST" class="form-grid-3" style="margin-top: 14px; align-items: end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <input type="hidden" name="action" value="add" />
+    <div>
+      <label for="dept-name">Department Name</label>
+      <input type="text" id="dept-name" name="name" required placeholder="Robotics and Automation" />
+    </div>
+    <div>
+      <label for="dept-code">Code</label>
+      <input type="text" id="dept-code" name="code" required placeholder="RA" class="mono" />
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary btn-block">Add Department</button>
+    </div>
+  </form>
+</div>
+
+<div class="table-card">
+  <div class="table-card-header">
+    <h2 class="card-title">Departments</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Department Name</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in departments %}
+          <tr>
+            <td class="mono"><strong>{{ d.code }}</strong></td>
+            <td>
+              <form method="POST" class="actions-row" style="gap: 8px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="hidden" name="action" value="edit" />
+                <input type="hidden" name="dept_id" value="{{ d.id }}" />
+                <input type="hidden" name="code" value="{{ d.code }}" />
+                <input type="text" name="name" value="{{ d.name }}" required style="max-width: 340px;" />
+                <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+              </form>
+            </td>
+            <td class="{{ 'text-green' if d.active else 'text-red' }}"><strong>{{ 'Active' if d.active else 'Inactive' }}</strong></td>
+            <td class="text-right">
+              <form method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                <input type="hidden" name="action" value="toggle" />
+                <input type="hidden" name="dept_id" value="{{ d.id }}" />
+                <button type="submit" class="btn btn-sm {{ 'btn-danger' if d.active else 'btn-success' }}">
+                  {{ 'Deactivate' if d.active else 'Activate' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
