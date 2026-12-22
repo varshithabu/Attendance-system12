@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Attendance Management System</title>
+    <script>
+      (function () {
+        var repoBase = '/Attendance-system12/';
+        var path = window.location.pathname || '';
+        var clean = path.indexOf(repoBase) === 0 ? path.slice(repoBase.length) : '';
+        clean = clean.replace(/^\/+|\/+$/g, '');
+        var target = repoBase + (clean ? '#/' + clean : '');
+        if (window.location.search) {
+          target += window.location.search;
+        }
+        window.location.replace(target);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -172,6 +172,43 @@ function pruneExpiredSessions(): void {
   }
 }
 
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS || 'https://varshithabu.github.io')
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+);
+
+function isAllowedOrigin(origin: string, expectedHost: string): boolean {
+  const normalized = origin.trim().replace(/\/+$/, '');
+  if (ALLOWED_ORIGINS.has(normalized)) {
+    return true;
+  }
+  try {
+    const originHost = new URL(normalized).host;
+    return Boolean(expectedHost && originHost === expectedHost);
+  } catch {
+    return false;
+  }
+}
+
+function corsMiddleware(req: Request, res: Response, next: NextFunction): void {
+  const origin = req.get('Origin');
+  const expectedHost = req.get('X-Forwarded-Host') || req.get('Host') || '';
+  if (origin && isAllowedOrigin(origin, expectedHost)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Requested-With');
+    res.setHeader('Access-Control-Max-Age', '86400');
+  }
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+  next();
+}
+
 function csrfCheck(req: Request, res: Response, next: NextFunction): void {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
     if (req.get('X-Requested-With') !== 'StudentAttendanceApp') {
@@ -180,15 +217,9 @@ function csrfCheck(req: Request, res: Response, next: NextFunction): void {
     }
     const origin = req.get('Origin');
     if (origin) {
-      try {
-        const originHost = new URL(origin).host;
-        const expectedHost = req.get('X-Forwarded-Host') || req.get('Host') || '';
-        if (expectedHost && originHost !== expectedHost) {
-          res.status(403).json({ error: 'Cross-origin mutation blocked.' });
-          return;
-        }
-      } catch {
-        res.status(403).json({ error: 'Invalid request origin.' });
+      const expectedHost = req.get('X-Forwarded-Host') || req.get('Host') || '';
+      if (!isAllowedOrigin(origin, expectedHost)) {
+        res.status(403).json({ error: 'Cross-origin mutation blocked.' });
         return;
       }
     }
@@ -278,6 +309,10 @@ app.use((_req, res, next) => {
   next();
 });
 
+app.use('/api', corsMiddleware);
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({ status: 'ok' });
+});
 app.use('/api', csrfCheck);
 
 // ---------------- AUTH ----------------
@@ -2194,6 +2229,7 @@ async function startServer() {
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     if (fs.existsSync(distDir)) {
+      app.use('/Attendance-system12', express.static(distDir));
       app.use(express.static(distDir));
       app.get('*', (req, res) => {
         if (req.path.startsWith('/api/')) {

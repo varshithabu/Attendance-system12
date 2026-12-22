@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
@@ -120,14 +120,35 @@ const PAGE_TITLES: Record<string, string> = {
   'change-password': 'Change Password',
 };
 
+function readPageFromHash(): string {
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  return raw && PAGE_TITLES[raw] ? raw : 'dashboard';
+}
+
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [activePage, setActivePage] = useState('dashboard');
+  const [activePage, setActivePage] = useState<string>(() => readPageFromHash());
   const [pendingEditSessionId, setPendingEditSessionId] = useState<number | null>(null);
+
+  useEffect(() => {
+    function handleHashChange() {
+      setActivePage(readPageFromHash());
+    }
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  function navigateTo(page: string) {
+    setActivePage(page);
+    const targetHash = `#/${page}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+  }
 
   function handleLoginSuccess(loggedInUser: AuthUser) {
     setUser(loggedInUser);
-    setActivePage('dashboard');
+    navigateTo('dashboard');
     setPendingEditSessionId(null);
   }
 
@@ -139,13 +160,13 @@ export default function App() {
     }
     setAuthToken(null);
     setUser(null);
-    setActivePage('dashboard');
+    navigateTo('dashboard');
     setPendingEditSessionId(null);
   }
 
   function handleEditSession(sessionId: number) {
     setPendingEditSessionId(sessionId);
-    setActivePage('records');
+    navigateTo('records');
   }
 
   if (!user) {
@@ -174,13 +195,13 @@ export default function App() {
       navItems={navItems}
       activePage={activePage}
       pageTitle={pageTitle}
-      onNavigate={setActivePage}
+      onNavigate={navigateTo}
       onLogout={handleLogout}
     >
       {user.role === 'admin' && (
         <>
-          {activePage === 'dashboard' && <AdminDashboardView onNavigate={setActivePage} />}
-          {activePage === 'academic' && <AcademicManagementView mode="overview" onNavigate={setActivePage} />}
+          {activePage === 'dashboard' && <AdminDashboardView onNavigate={navigateTo} />}
+          {activePage === 'academic' && <AcademicManagementView mode="overview" onNavigate={navigateTo} />}
           {activePage === 'departments' && <AcademicManagementView mode="departments" />}
           {activePage === 'academic-years' && <AcademicManagementView mode="years" />}
           {activePage === 'semesters' && <AcademicManagementView mode="semesters" />}
@@ -207,7 +228,7 @@ export default function App() {
       {user.role === 'teacher' && (
         <>
           {activePage === 'dashboard' && (
-            <TeacherDashboardView onNavigate={setActivePage} onEditSession={handleEditSession} />
+            <TeacherDashboardView onNavigate={navigateTo} onEditSession={handleEditSession} />
           )}
           {activePage === 'my-subjects' && <TeacherAssignedView mode="subjects" />}
           {activePage === 'my-classes' && <TeacherAssignedView mode="classes" />}

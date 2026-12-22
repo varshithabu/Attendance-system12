@@ -1,0 +1,35 @@
+services:
+  # Option 1: Node.js + Express + SQLite REST API backend
+  # Use this service URL as VITE_API_BASE_URL for the GitHub Pages React frontend.
+  - type: web
+    name: attendance-system-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install --include=dev && npm run build:root
+    startCommand: npx tsx server.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.18.0
+      - key: ALLOWED_ORIGINS
+        value: https://varshithabu.github.io
+
+  # Option 2: Standalone Python Flask + SQLite web application
+  # Open this service's Render URL directly to use the Jinja2/Flask interface.
+  - type: web
+    name: attendance-system-flask
+    runtime: python
+    plan: free
+    region: oregon
+    rootDir: student_attendance
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SECRET_KEY
+        generateValue: true

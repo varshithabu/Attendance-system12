@@ -6,3 +6,14 @@ coverage/
 *.log
 .env*
 !.env.example
+instance/
+student_attendance/instance/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+__pycache__/
+*.pyc
+.venv/
+venv/

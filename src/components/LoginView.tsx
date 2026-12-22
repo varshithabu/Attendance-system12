@@ -13,10 +13,10 @@ const ROLE_OPTIONS: Array<{ id: UserRole; label: string; icon: typeof ShieldChec
   { id: 'student', label: 'Student', icon: Users },
 ];
 
-const DEMO_ACCOUNTS: Array<{ role: UserRole; label: string; email: string; password: string }> = [
-  { role: 'admin', label: 'Admin', email: 'admin@example.com', password: 'Admin@123' },
-  { role: 'teacher', label: 'Teacher', email: 'teacher@example.com', password: 'Teacher@123' },
-  { role: 'student', label: 'Student', email: 'student@example.com', password: 'Student@123' },
+const DEMO_ACCOUNTS: Array<{ role: UserRole; label: string; email: string }> = [
+  { role: 'admin', label: 'Admin', email: 'admin@example.com' },
+  { role: 'teacher', label: 'Teacher', email: 'teacher@example.com' },
+  { role: 'student', label: 'Student', email: 'student@example.com' },
 ];
 
 export function LoginView({ onLoginSuccess }: LoginViewProps) {
@@ -53,8 +53,9 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
   function applyDemo(demo: (typeof DEMO_ACCOUNTS)[number]) {
     setRole(demo.role);
     setIdentifier(demo.email);
-    setPassword(demo.password);
     setError('');
+    const pwInput = document.getElementById('login-password');
+    pwInput?.focus();
   }
 
   return (
@@ -214,9 +215,9 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
               </button>
             </form>
 
-            {/* Demo Account Shortcuts */}
+            {/* Role Account Shortcuts */}
             <div className="mt-8 border-t border-slate-100 pt-6">
-              <p className="text-xs font-medium text-slate-500">Demo accounts (click to autofill)</p>
+              <p className="text-xs font-medium text-slate-500">Quick select role email (enter password above)</p>
               <div className="mt-3 divide-y divide-slate-100 rounded-lg border border-slate-200 bg-slate-50/70">
                 {DEMO_ACCOUNTS.map((demo) => (
                   <button
@@ -230,7 +231,7 @@ export function LoginView({ onLoginSuccess }: LoginViewProps) {
                       <span className="mx-1.5 text-slate-300">·</span>
                       <span className="font-mono text-slate-600">{demo.email}</span>
                     </div>
-                    <span className="font-mono text-slate-500">{demo.password}</span>
+                    <span className="font-medium text-blue-700">Use</span>
                   </button>
                 ))}
               </div>

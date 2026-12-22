@@ -25,20 +25,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Demo credential autofill buttons
+  // Quick role/email selector buttons
   document.querySelectorAll('[data-demo-role]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const role = btn.getAttribute('data-demo-role');
       const email = btn.getAttribute('data-demo-email');
-      const password = btn.getAttribute('data-demo-password');
       const idInput = document.getElementById('identifier');
       const pwInput = document.getElementById('password');
       if (idInput) idInput.value = email;
-      if (pwInput) pwInput.value = password;
       if (roleInput) roleInput.value = role;
       roleTabs.forEach((t) => {
         t.classList.toggle('active', t.getAttribute('data-role-tab') === role);
       });
+      pwInput?.focus();
     });
   });
 

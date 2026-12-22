@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
+    "build:gh-pages": "vite build --base=/Attendance-system12/",
+    "build:root": "vite build --base=/",
     "start": "node server.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",

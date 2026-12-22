@@ -2545,6 +2545,14 @@ def student_dashboard():
     )
 
 
+@app.route("/health")
+def health():
+    return jsonify({"status": "ok"})
+
+
+# Initialize SQLite tables and seed defaults automatically (safe & idempotent for Gunicorn).
+init_db()
+
+
 if __name__ == "__main__":
-    init_db()
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", host="127.0.0.1", port=int(os.environ.get("PORT", 5000)))
